@@ -21,3 +21,17 @@ $('#offeringForm').addEventListener('submit',async e=>{e.preventDefault();const 
 $('#funeralForm').addEventListener('submit',async e=>{e.preventDefault();try{const d=await api('/funerals',{method:'POST',body:JSON.stringify(formObject(e.target))});e.target.reset();await load();prompt('Public contribution link',location.origin+d.public_url)}catch(x){alert(x.message)}});
 $('#funeralList').addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(b)navigator.clipboard.writeText(location.origin+'/contribute.html?campaign='+encodeURIComponent(b.dataset.copy)).then(()=>alert('Link copied')).catch(()=>{})});
 const hash=decodeURIComponent(location.hash.slice(1));if(hash)switchTab(hash,false);loadBusinessAvatar();load();
+
+/* Live updates: the server only sends owner-scoped change signals.
+   Existing authenticated API requests remain the source of truth. */
+window.addEventListener("vsbil:business-update", () => {
+  if (window.__vsbilBusinessRefreshTimer) clearTimeout(window.__vsbilBusinessRefreshTimer);
+  window.__vsbilBusinessRefreshTimer = window.setTimeout(() => {
+    load().catch(error => console.warn("Business refresh after live event failed:", error));
+  }, 250);
+});
+
+const businessLiveScript = document.createElement("script");
+businessLiveScript.src = "/js/business-live.js?v=20261211-1";
+businessLiveScript.defer = true;
+document.head.appendChild(businessLiveScript);
