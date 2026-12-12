@@ -7,6 +7,7 @@ import shopJumiaRouter from "./routes/shopJumia.js";
 import shopSettingsRouter from "./routes/shopSettings.js";
 import shopPublicRouter from "./routes/shopPublic.js";
 import shopPaymentsRouter from "./routes/shopPayments.js";
+import { startBusinessRealtime } from "./services/businessRealtime.js";
 
 const PORT = Number(process.env.PORT) || 3000;
 const isProduction = process.env.NODE_ENV === "production";
@@ -27,6 +28,8 @@ app.get("/dashboard/shop/create", (_req, res) => res.sendFile("shop-create.html"
 app.get("/dashboard/shop/:id", (_req, res) => res.sendFile("shop-dashboard.html", { root: "public" }));
 app.get("/shop/:slug", (_req, res) => res.sendFile("shop-store.html", { root: "public" }));
 app.get("/admin/shops", (_req, res) => res.sendFile("shops.html", { root: "public/admin" }));
+
+startBusinessRealtime();
 
 const server = app.listen(PORT, () => console.log(`VSBIL API listening on port ${PORT}`));
 
